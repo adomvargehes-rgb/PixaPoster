@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PixaPoster • Design studio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px Arial,sans-serif;color:#211e2c}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{padding:14px 4%;border-bottom:1px solid #e2dfe8}
+strong{font-size:21px;letter-spacing:-1px}strong span{color:#6946ea}
+button,input,select,textarea{font:inherit;color:inherit;padding:11px;border:1px solid #dedce6;background:white;border-radius:10px;max-width:100%}
+button,select,input[type=color]{cursor:pointer}button:hover,button[aria-pressed=true]{border-color:#6946ea;color:#5732d2;background:#f3efff}
+#save{background:#6038df;color:white;font-weight:bold;padding:13px 18px}
+main{display:grid;grid-template-columns:240px 1fr 290px;min-height:calc(100vh - 72px)}
+aside,section{padding:22px}h2{font-size:17px;margin:0 0 16px}
+nav{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+nav button{font-size:12px;padding:6px;font-weight:bold}
+nav canvas{width:100%;display:block;margin-bottom:7px;border-radius:5px}
+article{display:grid;place-content:center;justify-items:center;background:radial-gradient(#dad8e3 1px,transparent 1px) 0 0/17px 17px #f5f5fa;padding:24px;min-width:0}
+#art{width:100%;height:auto;box-shadow:0 10px 30px #19133622}
+small,footer{font-size:12px;color:#635f70;margin-top:16px}
+label{display:block;font-weight:bold;font-size:13px;margin:14px 0 6px}
+input,textarea,select{width:100%;font-size:16px}textarea{resize:vertical}
+input[type=color]{padding:3px;height:38px}input[type=range]{accent-color:#6038df;padding:0}
+.row>*{flex:1}#remove{margin-top:8px}
+@media(max-width:940px){main{display:flex;flex-direction:column}aside,section{padding:16px}nav{display:flex;overflow:auto}nav button{min-width:82px}aside h2{display:none}article{padding:16px}#art{max-height:42vh;width:auto;max-width:100%;object-fit:contain}#save{font-size:13px;padding:12px}}
+</style>
+<header><strong><span>✳</span> PixaPoster</strong><button id="save">↓ Download PNG</button></header>
+<main>
+<aside><h2>Templates</h2><nav aria-label="Choose a template"></nav>
+<label for="size">Design size</label>
+<select id="size"><option>Poster · 1080 × 1350</option><option>YouTube · 1280 × 720</option><option>Square · 1080 × 1080</option><option>Story · 1080 × 1920</option></select></aside>
+<article><canvas id="art" aria-label="Design preview"></canvas><small id="info"></small></article>
+<section><div class="row"><h2>Make it yours</h2><button id="reset">Reset</button></div>
+<label for="tag">Top label</label><input id="tag" maxlength="48">
+<label for="title">Headline</label><textarea id="title" rows="2" maxlength="90"></textarea>
+<label for="detail">Details</label><input id="detail" maxlength="80">
+<label for="face">Typeface</label><select id="face"><option value="Arial">Bold sans</option><option value="Georgia">Classic serif</option><option value="monospace">Mono</option></select>
+<label for="scale">Headline size</label><input type="range" id="scale" min="45" max="100">
+<div class="row"><label>Paper<input type="color" id="paper"></label><label>Artwork<input type="color" id="ink"></label><label>Text<input type="color" id="type"></label></div>
+<label for="photo">Replace artwork with a photo</label><input type="file" id="photo" accept="image/jpeg,image/png,image/webp">
+<button id="remove" hidden>Remove photo</button>
+<footer>Photos stay on this device.</footer></section></main>
+<script>
+const $=id=>document.getElementById(id)
+const designs=[
+ ['Groove','LIVE IN KOCHI','Sound\nGarden','Saturday  •  7 PM  /  Open air stage','#231444','#ff724a','#fff2ce','Arial'],
+ ['Getaway','TRAVEL DIARY   /   01','Slow\nSundays','A weekend in the hills','#ffedc9','#e65635','#183f35','Georgia'],
+ ['Sale','THE SUMMER EDIT','50%\nOFF','This weekend only  •  Shop in store','#e4fa68','#ff633c','#1c2116','Arial'],
+ ['Tutorial','DESIGN CLASS   /   01','Build it\nfaster','Five shortcuts for beginners','#141628','#9e84ff','#ffffff','monospace'],
+ ['Bloom','STUDIO SERIES','In full\nbloom','A floral workshop  •  10 AM','#f8cee4','#c92353','#521937','Georgia'],
+ ['Podcast','ON AIR   /   EP 08','Fresh\nVoices','Conversations with creators','#073a38','#90f4d3','#fff7db','Arial']
+]
+const fields=['tag','title','detail','paper','ink','type','face']
+let active=0,photo=null
+function draw(canvas,i,d,img,scale){
+ const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height,wide=w>h
+ const [,tag,title,detail,paper,ink,type,face]=d
+ c.fillStyle=paper;c.fillRect(0,0,w,h)
+ const x=wide?w*.56:w*.07,y=wide?h*.1:h*.44,a=wide?w*.38:w*.86,b=wide?h*.8:h*.42
+ c.save();c.beginPath();c.roundRect(x,y,a,b,Math.min(a,b)*.07);c.clip()
+ if(img){
+  const r=Math.max(a/img.width,b/img.height)
+  c.drawImage(img,x+(a-img.width*r)/2,y+(b-img.height*r)/2,img.width*r,img.height*r)
+ }else{
+  c.translate(x+a/2,y+b/2);c.scale(a/2,b/2)
+  function disk(X,Y,R,color){c.fillStyle=color;c.beginPath();c.arc(X,Y,R,0,Math.PI*2);c.fill()}
+  c.fillStyle=ink
+  if(i===0){
+   for(let n=0;n<18;n++){c.rotate(Math.PI/9);c.beginPath();c.ellipse(.56,0,.55,.095,0,0,7);c.fill()}
+   disk(0,0,.23,type);disk(0,0,.07,paper)
+  }else if(i===1){
+   disk(.28,-.3,.59,ink)
+   for(let n=0;n<5;n++){c.fillStyle=n%2?paper:type;c.beginPath();c.moveTo(-1,1);c.lineTo(-1,n*.2);c.bezierCurveTo(-.25,n*.2-.8,.1,n*.2+.7,1,n*.2-.3);c.lineTo(1,1);c.fill()}
+  }else if(i===2){
+   c.rotate(-.5);disk(-.48,-.5,.42,ink);disk(.48,.5,.42,ink);c.rotate(1.1);c.fillStyle=type;c.fillRect(-.1,-1.1,.2,2.2)
+  }else if(i===3){
+   for(let n=0;n<8;n++){c.strokeStyle=n%2?type:ink;c.lineWidth=.06;c.strokeRect(-.94+n*.1,-.94+n*.1,1.88-n*.2,1.88-n*.2);c.rotate(.14)}
+  }else if(i===4){
+   for(let n=0;n<8;n++){c.rotate(Math.PI/4);disk(.61,0,.36,ink)}disk(0,0,.35,type)
+  }else{
+   for(let n=-15;n<=15;n++){const v=.13+.85*Math.abs(Math.cos(n*.4))*Math.cos(n*.09);c.fillStyle=n%3?ink:type;c.fillRect(n*.064,-v,.042,2*v)}
+  }
+ }
+ c.restore();c.fillStyle=type;c.textBaseline='middle'
+ const left=w*.07,limit=wide?w*.45:w*.86
+ function line(s,Y,font,max){c.font=font;c.fillText(s,left,Y,max)}
+ const small=Math.min(w,h)*.039
+ line(tag,h*.077,'bold '+small+'px Arial',limit)
+ line(detail,h*.93,'bold '+small+'px Arial',limit)
+ const lines=title.split('\n'),area=h*(wide?.66:.29)
+ let fs=Math.min(area/lines.length,w*.19)
+ c.font='bold '+fs+'px '+face
+ fs*=Math.min(1,scale/100)*Math.min(1,limit/Math.max(1,...lines.map(s=>c.measureText(s).width)))
+ lines.forEach((s,j)=>line(s,h*(wide?.5:.267)+(j-(lines.length-1)/2)*fs,'bold '+fs+'px '+face,limit))
+}
+function render(){
+ const art=$('art'),[w,h]=[[1080,1350],[1280,720],[1080,1080],[1080,1920]][$('size').selectedIndex]
+ art.width=w;art.height=h
+ art.style.maxWidth='min(100%, '+(w/h*72)+'vh)'
+ draw(art,active,['',...fields.map(id=>$(id).value)],photo,$('scale').value)
+ $('info').textContent=w+' × '+h+' px   •   PNG'
+ $('remove').hidden=!photo
+}
+function select(i){
+ active=i;fields.forEach((id,j)=>$(id).value=designs[i][j+1])
+ $('scale').value=100
+ document.querySelectorAll('nav button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
+ render()
+}
+designs.forEach((d,i)=>{
+ const btn=document.createElement('button'),thumb=document.createElement('canvas')
+ thumb.width=216;thumb.height=270;draw(thumb,i,d,null,100)
+ btn.append(thumb,d[0]);btn.onclick=()=>select(i);document.querySelector('nav').append(btn)
+})
+for(const id of [...fields,'scale','size'])$(id).oninput=render
+$('photo').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return
+ const url=URL.createObjectURL(file),img=new Image()
+ try{img.src=url;await img.decode();if(file===e.target.files[0]){photo=img;render()}}
+ catch{alert('Choose a valid JPG, PNG or WebP image.')}
+ finally{URL.revokeObjectURL(url)}
+}
+$('remove').onclick=()=>{photo=null;$('photo').value='';render()}
+$('reset').onclick=()=>{$('remove').click();select(active)}
+$('save').onclick=()=>{
+ const link=document.createElement('a')
+ link.download='PixaPoster-'+designs[active][0]+'.png'
+ link.href=$('art').toDataURL();link.click()
+}
+select(0)
+</script></html>
