@@ -1,38 +1,25 @@
-# PixaPoster
+# PixaPoster Studio
 
-Make an event poster, a YouTube thumbnail or a social post in your browser. Start with one of six illustrated templates. PixaPoster fits your headline and rearranges the layout when you switch sizes.
+Design posters, thumbnails and social posts in a browser. Start from six editable templates or create a blank canvas. No account, backend, build step or external assets needed.
 
-**[Download the editor as a ZIP](https://github.com/adomvargehes-rgb/PixaPoster/archive/refs/heads/main.zip)**
+![The editor showing an event poster](preview.png)
 
-![PixaPoster editing a Sound Garden event poster](preview.png)
+## Start designing
 
-## Your first design
+[Download the ZIP](https://github.com/adomvargehes-rgb/PixaPoster/archive/refs/heads/main.zip), extract it and open index.html in a modern browser. For a local server, run `python -m http.server 8000` in the project folder and open http://localhost:8000.
 
-1. Extract the ZIP and open `index.html` in a modern browser. It works offline without a login or installation.
-2. Choose Groove, Getaway, Sale, Tutorial, Bloom or Podcast. Pick a size before editing.
-3. Replace the sample words. Press Enter in the headline to control line breaks. Adjust the typeface, size and colors.
-4. Keep the illustration or choose a JPG, PNG or WebP photo. The editor crops the center to fit the frame.
-5. Click **Download PNG** before closing the tab. The exported image is flat. Editable drafts are not saved.
+1. Pick a template and select Poster (1080 × 1350), Thumbnail (1280 × 720), Square (1080 × 1080) or Story (1080 × 1920).
+2. Click or tap a layer. Drag to move it or pull its bottom-right handle to resize. Select Edit text to change the words, typeface, weight and alignment.
+3. Use Photos to add a JPG, PNG or WebP. A resized copy is stored locally. Use Shapes for circles, rectangles or illustrations.
+4. Select overlapping objects from Layers. Bring them forward, move them backward, duplicate or delete them. Undo and redo are available from the header.
+5. Download exports a full-resolution PNG without selection marks.
 
-| Format | Pixels |
-| --- | --- |
-| Poster | 1080 × 1350 |
-| YouTube thumbnail | 1280 × 720 |
-| Square post | 1080 × 1080 |
-| Story | 1080 × 1920 |
+## Keeping projects
 
-Switching templates replaces text and colors while keeping your photo. Reset restores the current template and removes the photo.
-
-## Privacy and development
-
-All rendering happens locally with the Canvas 2D API. The editor makes no network requests and never uploads photos. Fonts may vary by device.
-
-Everything lives in `index.html`. Edit the designs array for sample content and palettes, and the draw function for artwork. No build step or dependencies.
+Projects autosave in the current browser on this device. Clearing site data removes them. Duplicate a project before applying a new template, which replaces the current layout. PNGs are flat exports. Browser storage limits apply, especially with photos.
 
 ## Contributing
 
-Bug reports and pull requests are welcome. Include the browser, screen size and steps to reproduce. Before submitting a layout change, check all four sizes on mobile and desktop, test a long headline, add and remove a photo, and verify the downloaded PNG dimensions.
+The editor uses HTML, CSS and Canvas 2D in index.html. Try edits in both portrait and landscape formats. Check touch layouts, resizing, undo, reload and PNG dimensions before opening a pull request. For bug reports include the browser, screen width and steps to reproduce.
 
-## License
-
-[MIT](LICENSE)
+[MIT license](LICENSE)

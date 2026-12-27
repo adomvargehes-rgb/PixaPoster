@@ -1,131 +1,1127 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PixaPoster • Design studio</title>
-<style>
-*{box-sizing:border-box}body{margin:0;font:14px Arial,sans-serif;color:#211e2c}
-header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
-header{padding:14px 4%;border-bottom:1px solid #e2dfe8}
-strong{font-size:21px;letter-spacing:-1px}strong span{color:#6946ea}
-button,input,select,textarea{font:inherit;color:inherit;padding:11px;border:1px solid #dedce6;background:white;border-radius:10px;max-width:100%}
-button,select,input[type=color]{cursor:pointer}button:hover,button[aria-pressed=true]{border-color:#6946ea;color:#5732d2;background:#f3efff}
-#save{background:#6038df;color:white;font-weight:bold;padding:13px 18px}
-main{display:grid;grid-template-columns:240px 1fr 290px;min-height:calc(100vh - 72px)}
-aside,section{padding:22px}h2{font-size:17px;margin:0 0 16px}
-nav{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-nav button{font-size:12px;padding:6px;font-weight:bold}
-nav canvas{width:100%;display:block;margin-bottom:7px;border-radius:5px}
-article{display:grid;place-content:center;justify-items:center;background:radial-gradient(#dad8e3 1px,transparent 1px) 0 0/17px 17px #f5f5fa;padding:24px;min-width:0}
-#art{width:100%;height:auto;box-shadow:0 10px 30px #19133622}
-small,footer{font-size:12px;color:#635f70;margin-top:16px}
-label{display:block;font-weight:bold;font-size:13px;margin:14px 0 6px}
-input,textarea,select{width:100%;font-size:16px}textarea{resize:vertical}
-input[type=color]{padding:3px;height:38px}input[type=range]{accent-color:#6038df;padding:0}
-.row>*{flex:1}#remove{margin-top:8px}
-@media(max-width:940px){main{display:flex;flex-direction:column}aside,section{padding:16px}nav{display:flex;overflow:auto}nav button{min-width:82px}aside h2{display:none}article{padding:16px}#art{max-height:42vh;width:auto;max-width:100%;object-fit:contain}#save{font-size:13px;padding:12px}}
-</style>
-<header><strong><span>✳</span> PixaPoster</strong><button id="save">↓ Download PNG</button></header>
-<main>
-<aside><h2>Templates</h2><nav aria-label="Choose a template"></nav>
-<label for="size">Design size</label>
-<select id="size"><option>Poster · 1080 × 1350</option><option>YouTube · 1280 × 720</option><option>Square · 1080 × 1080</option><option>Story · 1080 × 1920</option></select></aside>
-<article><canvas id="art" aria-label="Design preview"></canvas><small id="info"></small></article>
-<section><div class="row"><h2>Make it yours</h2><button id="reset">Reset</button></div>
-<label for="tag">Top label</label><input id="tag" maxlength="48">
-<label for="title">Headline</label><textarea id="title" rows="2" maxlength="90"></textarea>
-<label for="detail">Details</label><input id="detail" maxlength="80">
-<label for="face">Typeface</label><select id="face"><option value="Arial">Bold sans</option><option value="Georgia">Classic serif</option><option value="monospace">Mono</option></select>
-<label for="scale">Headline size</label><input type="range" id="scale" min="45" max="100">
-<div class="row"><label>Paper<input type="color" id="paper"></label><label>Artwork<input type="color" id="ink"></label><label>Text<input type="color" id="type"></label></div>
-<label for="photo">Replace artwork with a photo</label><input type="file" id="photo" accept="image/jpeg,image/png,image/webp">
-<button id="remove" hidden>Remove photo</button>
-<footer>Photos stay on this device.</footer></section></main>
-<script>
-const $=id=>document.getElementById(id)
-const designs=[
- ['Groove','LIVE IN KOCHI','Sound\nGarden','Saturday  •  7 PM  /  Open air stage','#231444','#ff724a','#fff2ce','Arial'],
- ['Getaway','TRAVEL DIARY   /   01','Slow\nSundays','A weekend in the hills','#ffedc9','#e65635','#183f35','Georgia'],
- ['Sale','THE SUMMER EDIT','50%\nOFF','This weekend only  •  Shop in store','#e4fa68','#ff633c','#1c2116','Arial'],
- ['Tutorial','DESIGN CLASS   /   01','Build it\nfaster','Five shortcuts for beginners','#141628','#9e84ff','#ffffff','monospace'],
- ['Bloom','STUDIO SERIES','In full\nbloom','A floral workshop  •  10 AM','#f8cee4','#c92353','#521937','Georgia'],
- ['Podcast','ON AIR   /   EP 08','Fresh\nVoices','Conversations with creators','#073a38','#90f4d3','#fff7db','Arial']
-]
-const fields=['tag','title','detail','paper','ink','type','face']
-let active=0,photo=null
-function draw(canvas,i,d,img,scale){
- const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height,wide=w>h
- const [,tag,title,detail,paper,ink,type,face]=d
- c.fillStyle=paper;c.fillRect(0,0,w,h)
- const x=wide?w*.56:w*.07,y=wide?h*.1:h*.44,a=wide?w*.38:w*.86,b=wide?h*.8:h*.42
- c.save();c.beginPath();c.roundRect(x,y,a,b,Math.min(a,b)*.07);c.clip()
- if(img){
-  const r=Math.max(a/img.width,b/img.height)
-  c.drawImage(img,x+(a-img.width*r)/2,y+(b-img.height*r)/2,img.width*r,img.height*r)
- }else{
-  c.translate(x+a/2,y+b/2);c.scale(a/2,b/2)
-  function disk(X,Y,R,color){c.fillStyle=color;c.beginPath();c.arc(X,Y,R,0,Math.PI*2);c.fill()}
-  c.fillStyle=ink
-  if(i===0){
-   for(let n=0;n<18;n++){c.rotate(Math.PI/9);c.beginPath();c.ellipse(.56,0,.55,.095,0,0,7);c.fill()}
-   disk(0,0,.23,type);disk(0,0,.07,paper)
-  }else if(i===1){
-   disk(.28,-.3,.59,ink)
-   for(let n=0;n<5;n++){c.fillStyle=n%2?paper:type;c.beginPath();c.moveTo(-1,1);c.lineTo(-1,n*.2);c.bezierCurveTo(-.25,n*.2-.8,.1,n*.2+.7,1,n*.2-.3);c.lineTo(1,1);c.fill()}
-  }else if(i===2){
-   c.rotate(-.5);disk(-.48,-.5,.42,ink);disk(.48,.5,.42,ink);c.rotate(1.1);c.fillStyle=type;c.fillRect(-.1,-1.1,.2,2.2)
-  }else if(i===3){
-   for(let n=0;n<8;n++){c.strokeStyle=n%2?type:ink;c.lineWidth=.06;c.strokeRect(-.94+n*.1,-.94+n*.1,1.88-n*.2,1.88-n*.2);c.rotate(.14)}
-  }else if(i===4){
-   for(let n=0;n<8;n++){c.rotate(Math.PI/4);disk(.61,0,.36,ink)}disk(0,0,.35,type)
-  }else{
-   for(let n=-15;n<=15;n++){const v=.13+.85*Math.abs(Math.cos(n*.4))*Math.cos(n*.09);c.fillStyle=n%3?ink:type;c.fillRect(n*.064,-v,.042,2*v)}
-  }
- }
- c.restore();c.fillStyle=type;c.textBaseline='middle'
- const left=w*.07,limit=wide?w*.45:w*.86
- function line(s,Y,font,max){c.font=font;c.fillText(s,left,Y,max)}
- const small=Math.min(w,h)*.039
- line(tag,h*.077,'bold '+small+'px Arial',limit)
- line(detail,h*.93,'bold '+small+'px Arial',limit)
- const lines=title.split('\n'),area=h*(wide?.66:.29)
- let fs=Math.min(area/lines.length,w*.19)
- c.font='bold '+fs+'px '+face
- fs*=Math.min(1,scale/100)*Math.min(1,limit/Math.max(1,...lines.map(s=>c.measureText(s).width)))
- lines.forEach((s,j)=>line(s,h*(wide?.5:.267)+(j-(lines.length-1)/2)*fs,'bold '+fs+'px '+face,limit))
-}
-function render(){
- const art=$('art'),[w,h]=[[1080,1350],[1280,720],[1080,1080],[1080,1920]][$('size').selectedIndex]
- art.width=w;art.height=h
- art.style.maxWidth='min(100%, '+(w/h*72)+'vh)'
- draw(art,active,['',...fields.map(id=>$(id).value)],photo,$('scale').value)
- $('info').textContent=w+' × '+h+' px   •   PNG'
- $('remove').hidden=!photo
-}
-function select(i){
- active=i;fields.forEach((id,j)=>$(id).value=designs[i][j+1])
- $('scale').value=100
- document.querySelectorAll('nav button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
- render()
-}
-designs.forEach((d,i)=>{
- const btn=document.createElement('button'),thumb=document.createElement('canvas')
- thumb.width=216;thumb.height=270;draw(thumb,i,d,null,100)
- btn.append(thumb,d[0]);btn.onclick=()=>select(i);document.querySelector('nav').append(btn)
-})
-for(const id of [...fields,'scale','size'])$(id).oninput=render
-$('photo').onchange=async e=>{
- const file=e.target.files[0];if(!file)return
- const url=URL.createObjectURL(file),img=new Image()
- try{img.src=url;await img.decode();if(file===e.target.files[0]){photo=img;render()}}
- catch{alert('Choose a valid JPG, PNG or WebP image.')}
- finally{URL.revokeObjectURL(url)}
-}
-$('remove').onclick=()=>{photo=null;$('photo').value='';render()}
-$('reset').onclick=()=>{$('remove').click();select(active)}
-$('save').onclick=()=>{
- const link=document.createElement('a')
- link.download='PixaPoster-'+designs[active][0]+'.png'
- link.href=$('art').toDataURL();link.click()
-}
-select(0)
-</script></html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>PixaPoster Studio</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      font:
+        14px Arial,
+        sans-serif;
+      color: #222331;
+      --accent: #6844e5;
+      --line: #e7e7ed;
+    }
+    header,
+    nav,
+    .bar,
+    footer,
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    header {
+      height: 68px;
+      padding: 0 20px;
+      border-bottom: 1px solid var(--line);
+    }
+    strong {
+      font-size: 21px;
+      letter-spacing: -1px;
+      margin-right: 24px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    strong i {
+      background: var(--accent);
+      border-radius: 11px;
+      color: white;
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      font: 26px Arial;
+    }
+    button,
+    select,
+    input,
+    textarea {
+      font: inherit;
+      color: inherit;
+      background: white;
+      border: 1px solid var(--line);
+      padding: 10px;
+      border-radius: 9px;
+      min-width: 0;
+    }
+    button,
+    select,
+    input[type="color"] {
+      cursor: pointer;
+    }
+    button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-weight: 500;
+    }
+    button:hover,
+    button.on {
+      background: #f0edff;
+      color: #6038d7;
+    }
+    button:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+    :focus-visible {
+      outline: 2px solid #8f77ed;
+    }
+    .primary,
+    .primary:hover {
+      background: var(--accent);
+      color: white;
+      padding: 12px 18px;
+      border: 0;
+      font-weight: bold;
+    }
+    #name {
+      font-weight: bold;
+      border-color: transparent;
+      width: 170px;
+    }
+    #name:hover {
+      border-color: var(--line);
+    }
+    #status {
+      flex: 1;
+      color: #747585;
+      font-size: 12px;
+    }
+    main {
+      display: grid;
+      grid-template-columns: 80px 284px 1fr;
+      height: calc(100dvh - 68px);
+    }
+    nav {
+      flex-direction: column;
+      padding: 16px 5px;
+      border-right: 1px solid var(--line);
+    }
+    nav button {
+      width: 100%;
+      flex-direction: column;
+      font-size: 11px;
+      border: none;
+      padding: 12px 0;
+      gap: 7px;
+    }
+    svg {
+      width: 18px;
+      height: 18px;
+      flex: none;
+    }
+    nav svg {
+      width: 21px;
+      height: 21px;
+    }
+    aside {
+      padding: 20px;
+      overflow: auto;
+    }
+    h2 {
+      font-size: 19px;
+      letter-spacing: -0.5px;
+      margin: 4px 0 16px;
+    }
+    main:has(aside[hidden]) {
+      grid-template-columns: 80px 1fr;
+    }
+    section {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      min-width: 0;
+      min-height: 0;
+      background: #f1f2f6;
+    }
+    .bar,
+    footer {
+      padding: 10px 16px;
+      background: white;
+      border-left: 1px solid var(--line);
+      overflow: auto;
+      white-space: nowrap;
+    }
+    .bar {
+      min-height: 58px;
+      border-bottom: 1px solid var(--line);
+    }
+    .bar > * {
+      flex: none;
+    }
+    footer {
+      font-size: 12px;
+      color: #696b79;
+      justify-content: space-between;
+      padding: 6px 16px;
+    }
+    .bar button,
+    footer button,
+    header button:not(.primary) {
+      border: 0;
+      padding: 8px;
+    }
+    #stage {
+      overflow: auto;
+      display: flex;
+      padding: 24px;
+      position: relative;
+    }
+    #art {
+      flex: none;
+      margin: auto;
+      touch-action: none;
+      box-shadow: 0 5px 24px #22243a22;
+      cursor: grab;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px 10px;
+    }
+    .grid button {
+      display: block;
+      padding: 0;
+      border: 0;
+      text-align: left;
+      font-size: 12px;
+    }
+    .grid canvas {
+      display: block;
+      width: 100%;
+      border-radius: 8px;
+      margin-bottom: 7px;
+    }
+    .grid button:hover canvas {
+      outline: 2px solid var(--accent);
+    }
+    aside input,
+    aside textarea,
+    aside select,
+    aside button {
+      width: 100%;
+      margin-bottom: 10px;
+    }
+    aside button {
+      overflow: hidden;
+      overflow-wrap: anywhere;
+    }
+    aside p {
+      color: #6a6b79;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+    input[type="color"] {
+      width: 36px;
+      height: 34px;
+      padding: 3px;
+    }
+    label {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    #size {
+      max-width: 210px;
+    }
+    @media (max-width: 840px) {
+      header {
+        padding: 0 8px;
+        height: 54px;
+        gap: 2px;
+      }
+      strong {
+        margin: 0;
+        font-size: 0;
+        gap: 0;
+      }
+      #name {
+        width: 90px;
+        flex: 1;
+        padding: 6px;
+      }
+      #status {
+        display: none;
+      }
+      .primary {
+        padding: 10px;
+        font-size: 12px;
+      }
+      main {
+        display: flex;
+        flex-direction: column;
+        height: calc(100dvh - 54px);
+      }
+      section {
+        flex: 1;
+        order: 0;
+      }
+      nav {
+        order: 2;
+        flex-direction: row;
+        padding: 3px;
+        gap: 0;
+        border-top: 1px solid var(--line);
+        overflow: auto;
+      }
+      nav button {
+        padding: 6px 0;
+        font-size: 10px;
+        min-width: 49px;
+      }
+      aside {
+        order: 1;
+        padding: 10px 14px;
+        max-height: 28dvh;
+        border-top: 1px solid var(--line);
+      }
+      h2 {
+        font-size: 15px;
+        margin: 0 0 8px;
+      }
+      .grid {
+        display: flex;
+        overflow: auto;
+      }
+      .grid button {
+        flex: none;
+        width: 84px;
+        margin: 0;
+      }
+      .bar,
+      footer {
+        padding: 4px 6px;
+      }
+      .bar {
+        min-height: 46px;
+      }
+      #stage {
+        padding: 12px;
+      }
+      #hint {
+        display: none;
+      }
+      #size {
+        max-width: 165px;
+      }
+      textarea {
+        font-size: 16px;
+      }
+    }
+  </style>
+  <header>
+    <strong><i>✳</i>PixaPoster</strong
+    ><input id="name" aria-label="Design name" maxlength="48" /><span
+      id="status"
+      role="status"
+    ></span>
+    <button id="undo" title="Undo" data-icon="undo"></button
+    ><button id="redo" title="Redo" data-icon="redo"></button>
+    <button id="save" class="primary" data-icon="download">Download</button>
+  </header>
+  <main>
+    <nav id="tools"></nav>
+    <aside id="panel"></aside>
+    <section>
+      <div class="bar" id="bar"></div>
+      <div id="stage">
+        <canvas id="art" aria-label="Design canvas"></canvas>
+      </div>
+      <footer>
+        <select id="size" aria-label="Page size">
+          <option>Poster · 1080 × 1350</option>
+          <option>Thumbnail · 1280 × 720</option>
+          <option>Square · 1080 × 1080</option>
+          <option>Story · 1080 × 1920</option>
+        </select>
+        <span id="hint">Double-click text to edit</span>
+        <div class="row">
+          <button id="minus" title="Zoom out">−</button
+          ><button id="fit">Fit</button
+          ><button id="plus" title="Zoom in">+</button>
+        </div>
+      </footer>
+    </section>
+  </main>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const designs = [
+      [
+        "Groove",
+        "LIVE IN KOCHI",
+        "Sound\nGarden",
+        "Saturday  •  7 PM  /  Open air stage",
+        "#231444",
+        "#ff724a",
+        "#fff2ce",
+        "Arial",
+      ],
+      [
+        "Getaway",
+        "TRAVEL DIARY   /   01",
+        "Slow\nSundays",
+        "A weekend in the hills",
+        "#ffedc9",
+        "#e65635",
+        "#183f35",
+        "Georgia",
+      ],
+      [
+        "Sale",
+        "THE SUMMER EDIT",
+        "50%\nOFF",
+        "This weekend only  •  Shop in store",
+        "#e4fa68",
+        "#ff633c",
+        "#1c2116",
+        "Arial",
+      ],
+      [
+        "Tutorial",
+        "DESIGN CLASS   /   01",
+        "Build it\nfaster",
+        "Five shortcuts for beginners",
+        "#141628",
+        "#9e84ff",
+        "#ffffff",
+        "monospace",
+      ],
+      [
+        "Bloom",
+        "STUDIO SERIES",
+        "In full\nbloom",
+        "A floral workshop  •  10 AM",
+        "#f8cee4",
+        "#c92353",
+        "#521937",
+        "Georgia",
+      ],
+      [
+        "Podcast",
+        "ON AIR   /   EP 08",
+        "Fresh\nVoices",
+        "Conversations with creators",
+        "#073a38",
+        "#90f4d3",
+        "#fff7db",
+        "Arial",
+      ],
+    ];
+    function graphic(c, i, a, b, ink, type, paper) {
+      const x = 0,
+        y = 0,
+        img = null;
+      c.save();
+      c.beginPath();
+      c.roundRect(x, y, a, b, Math.min(a, b) * 0.07);
+      c.clip();
+      if (img) {
+        const r = Math.max(a / img.width, b / img.height);
+        c.drawImage(
+          img,
+          x + (a - img.width * r) / 2,
+          y + (b - img.height * r) / 2,
+          img.width * r,
+          img.height * r,
+        );
+      } else {
+        c.translate(x + a / 2, y + b / 2);
+        c.scale(a / 2, b / 2);
+        function disk(X, Y, R, color) {
+          c.fillStyle = color;
+          c.beginPath();
+          c.arc(X, Y, R, 0, Math.PI * 2);
+          c.fill();
+        }
+        c.fillStyle = ink;
+        if (i === 0) {
+          for (let n = 0; n < 18; n++) {
+            c.rotate(Math.PI / 9);
+            c.beginPath();
+            c.ellipse(0.56, 0, 0.55, 0.095, 0, 0, 7);
+            c.fill();
+          }
+          disk(0, 0, 0.23, type);
+          disk(0, 0, 0.07, paper);
+        } else if (i === 1) {
+          disk(0.28, -0.3, 0.59, ink);
+          for (let n = 0; n < 5; n++) {
+            c.fillStyle = n % 2 ? paper : type;
+            c.beginPath();
+            c.moveTo(-1, 1);
+            c.lineTo(-1, n * 0.2);
+            c.bezierCurveTo(
+              -0.25,
+              n * 0.2 - 0.8,
+              0.1,
+              n * 0.2 + 0.7,
+              1,
+              n * 0.2 - 0.3,
+            );
+            c.lineTo(1, 1);
+            c.fill();
+          }
+        } else if (i === 2) {
+          c.rotate(-0.5);
+          disk(-0.48, -0.5, 0.42, ink);
+          disk(0.48, 0.5, 0.42, ink);
+          c.rotate(1.1);
+          c.fillStyle = type;
+          c.fillRect(-0.1, -1.1, 0.2, 2.2);
+        } else if (i === 3) {
+          for (let n = 0; n < 8; n++) {
+            c.strokeStyle = n % 2 ? type : ink;
+            c.lineWidth = 0.06;
+            c.strokeRect(
+              -0.94 + n * 0.1,
+              -0.94 + n * 0.1,
+              1.88 - n * 0.2,
+              1.88 - n * 0.2,
+            );
+            c.rotate(0.14);
+          }
+        } else if (i === 4) {
+          for (let n = 0; n < 8; n++) {
+            c.rotate(Math.PI / 4);
+            disk(0.61, 0, 0.36, ink);
+          }
+          disk(0, 0, 0.35, type);
+        } else {
+          for (let n = -15; n <= 15; n++) {
+            const v =
+              0.13 + 0.85 * Math.abs(Math.cos(n * 0.4)) * Math.cos(n * 0.09);
+            c.fillStyle = n % 3 ? ink : type;
+            c.fillRect(n * 0.064, -v, 0.042, 2 * v);
+          }
+        }
+      }
+      c.restore();
+    }
+    const paths = {
+      Templates: "M3 3h7v18H3z M14 3h7v7h-7z M14 14h7v7h-7z",
+      Text: "M4 7V4h16v3 M12 4v16 M8 20h8",
+      Shapes: "M3 3h11v11H3z M21 15a6 6 0 1 1-12 0 6 6 0 1 1 12 0",
+      Photos: "M3 3h18v18H3z M3 17l5-5 4 4 4-6 5 6 M9 8h.1",
+      Layers: "M2 7l10-5 10 5-10 5z M2 12l10 5 10-5 M2 17l10 5 10-5",
+      Projects: "M2 5h8l2 3h10v12H2z",
+      undo: "M8 4L3 9l5 5 M3 9h11a6 6 0 0 1 0 12",
+      redo: "M16 4l5 5-5 5 M21 9H10a6 6 0 0 0 0 12",
+      download: "M12 3v12 M7 10l5 5 5-5 M4 16v5h16v-5",
+      copy: "M8 8h13v13H8z M4 16H3V3h13v1",
+      trash: "M3 6h18 M6 6l1 15h10l1-15 M9 6V3h6v3 M10 10v7 M14 10v7",
+    };
+    function icon(key) {
+      return (
+        '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="' +
+        paths[key] +
+        '"/></svg>'
+      );
+    }
+    document
+      .querySelectorAll("[data-icon]")
+      .forEach((b) => b.insertAdjacentHTML("afterbegin", icon(b.dataset.icon)));
+    const sizes = [
+      [1080, 1350],
+      [1280, 720],
+      [1080, 1080],
+      [1080, 1920],
+    ];
+    const art = $("art"),
+      stage = $("stage"),
+      panel = $("panel"),
+      bar = $("bar"),
+      images = new Map();
+    function template(i, size = 0) {
+      const [name, tag, title, detail, bg, color, fg, font] = designs[i],
+        wide = size === 1;
+      function text(t, x, y, w, h, f = "Arial") {
+        return { kind: "Text", t, x, y, w, h, font: f, color: fg, bold: true };
+      }
+      return {
+        name: name + " poster",
+        bg,
+        size,
+        items: [
+          {
+            kind: "Illustration",
+            i,
+            color,
+            fg,
+            ...(wide
+              ? { x: 0.56, y: 0.1, w: 0.38, h: 0.8 }
+              : { x: 0.07, y: 0.44, w: 0.86, h: 0.42 }),
+          },
+          text(tag, 0.07, 0.05, wide ? 0.43 : 0.86, 0.046),
+          text(
+            title,
+            0.063,
+            wide ? 0.22 : 0.12,
+            wide ? 0.45 : 0.87,
+            wide ? 0.56 : 0.29,
+            font,
+          ),
+          text(detail, 0.07, 0.9, wide ? 0.44 : 0.86, 0.043),
+        ],
+      };
+    }
+    let doc = template(0),
+      selected = -1,
+      zoom = 1,
+      mode = "",
+      past = [],
+      future = [],
+      drag = null;
+    const item = () => doc.items[selected];
+    function paint(canvas, d, editing = false) {
+      const [W, H] = sizes[d.size],
+        c = canvas.getContext("2d");
+      c.save();
+      c.scale(canvas.width / W, canvas.height / H);
+      c.fillStyle = d.bg;
+      c.fillRect(0, 0, W, H);
+      d.items.forEach((o) => {
+        const w = o.w * W,
+          h = o.h * H;
+        c.save();
+        c.translate(o.x * W, o.y * H);
+        c.fillStyle = o.color;
+        if (o.kind === "Text") {
+          const lines = o.t.split("\n"),
+            prefix = o.bold ? "bold " : "";
+          c.font = prefix + "100px " + o.font;
+          const fs = Math.min(
+            h / lines.length,
+            (w * 100) /
+              Math.max(1, ...lines.map((s) => c.measureText(s).width)),
+          );
+          c.font = prefix + fs + "px " + o.font;
+          c.textBaseline = "middle";
+          c.textAlign = o.center ? "center" : "left";
+          lines.forEach((s, i) =>
+            c.fillText(
+              s,
+              o.center ? w / 2 : 0,
+              h / 2 + (i - (lines.length - 1) / 2) * fs,
+              w,
+            ),
+          );
+        } else if (o.kind === "Illustration")
+          graphic(c, o.i, w, h, o.color, o.fg, d.bg);
+        else if (o.kind === "Photo") {
+          let im = images.get(o.src);
+          if (!im) {
+            im = new Image();
+            images.set(o.src, im);
+            im.onload = render;
+            im.src = o.src;
+          }
+          if (im.naturalWidth) {
+            const r = Math.max(w / im.width, h / im.height);
+            c.beginPath();
+            c.rect(0, 0, w, h);
+            c.clip();
+            c.drawImage(
+              im,
+              (w - im.width * r) / 2,
+              (h - im.height * r) / 2,
+              im.width * r,
+              im.height * r,
+            );
+          }
+        } else if (o.kind === "Circle") {
+          c.beginPath();
+          c.ellipse(w / 2, h / 2, w / 2, h / 2, 0, 0, 7);
+          c.fill();
+        } else c.fillRect(0, 0, w, h);
+        c.restore();
+      });
+      if (editing && item()) {
+        const o = item(),
+          r = (7 * W) / art.getBoundingClientRect().width;
+        c.strokeStyle = "#8260ff";
+        c.lineWidth = r / 4;
+        c.strokeRect(o.x * W, o.y * H, o.w * W, o.h * H);
+        c.fillStyle = "white";
+        c.beginPath();
+        c.arc((o.x + o.w) * W, (o.y + o.h) * H, r, 0, 7);
+        c.fill();
+        c.stroke();
+      }
+      c.restore();
+    }
+    function render() {
+      const [w, h] = sizes[doc.size],
+        pad = innerWidth <= 840 ? 24 : 48;
+      const ratio =
+        Math.max(
+          0.01,
+          Math.min(
+            (stage.clientWidth - pad) / w,
+            (stage.clientHeight - pad) / h,
+          ),
+        ) * zoom;
+      art.width = w;
+      art.height = h;
+      art.style.width = w * ratio + "px";
+      art.style.height = h * ratio + "px";
+      $("fit").textContent = zoom === 1 ? "Fit" : Math.round(zoom * 100) + "%";
+      paint(art, doc, true);
+    }
+    new ResizeObserver(render).observe(stage);
+    const key = "pixa-studio-1";
+    let projects = {},
+      id = Date.now() + "";
+    try {
+      const saved = JSON.parse(localStorage.getItem(key));
+      if (saved) {
+        projects = saved.projects;
+        id = saved.id;
+        doc = structuredClone(projects[id]);
+      }
+    } catch {}
+    function persist() {
+      projects[id] = structuredClone(doc);
+      try {
+        localStorage.setItem(key, JSON.stringify({ projects, id }));
+        $("status").textContent = "Saved on this device";
+      } catch {
+        $("status").textContent = "Unsaved · storage full";
+        if (!$("status").dataset.warn) {
+          alert(
+            "Browser storage unavailable or full. Download your PNG before closing.",
+          );
+          $("status").dataset.warn = 1;
+        }
+      }
+      $("undo").disabled = !past.length;
+      $("redo").disabled = !future.length;
+    }
+    function remember() {
+      past.push(structuredClone(doc));
+      if (past.length > 40) past.shift();
+      future = [];
+    }
+    function sync() {
+      $("size").selectedIndex = doc.size;
+      $("name").value = doc.name;
+      render();
+      toolbar();
+      persist();
+      if (mode === "Layers" || mode === "Projects") openPanel(mode);
+    }
+    function historyStep(from, to) {
+      if (!from.length) return;
+      to.push(doc);
+      doc = from.pop();
+      selected = -1;
+      if (mode === "Text") openPanel("Text");
+      sync();
+    }
+    $("undo").onclick = () => historyStep(past, future);
+    $("redo").onclick = () => historyStep(future, past);
+    function start(d, k = Date.now() + "") {
+      persist();
+      id = k;
+      doc = structuredClone(d);
+      past = [];
+      future = [];
+      selected = -1;
+      zoom = 1;
+      openPanel("Templates");
+      sync();
+    }
+    function button(parent, label, fn, symbol) {
+      const b = document.createElement("button");
+      b.title = label;
+      b.setAttribute("aria-label", label);
+      if (symbol) b.innerHTML = icon(symbol);
+      else b.textContent = label;
+      b.onclick = fn;
+      parent.append(b);
+      return b;
+    }
+    function add(o) {
+      remember();
+      selected = doc.items.push(o) - 1;
+      sync();
+    }
+    function editText() {
+      openPanel("Text");
+      $("words")?.select();
+    }
+    function openPanel(tab) {
+      mode = tab;
+      panel.hidden = !tab;
+      document
+        .querySelectorAll("nav button")
+        .forEach((b) => b.classList.toggle("on", b.title === tab));
+      panel.replaceChildren();
+      if (!tab) return;
+      const heading = document.createElement("h2");
+      heading.textContent = tab;
+      panel.append(heading);
+      if (tab === "Templates") {
+        const grid = document.createElement("div");
+        grid.className = "grid";
+        panel.append(grid);
+        designs.forEach(([label], i) => {
+          const b = button(grid, label, () => {
+            remember();
+            doc = template(i, doc.size);
+            selected = -1;
+            sync();
+          });
+          const thumb = document.createElement("canvas");
+          thumb.width = 216;
+          thumb.height = 270;
+          paint(thumb, template(i));
+          b.prepend(thumb);
+        });
+      } else if (tab === "Text") {
+        button(panel, "+ Add text", () => {
+          add({
+            kind: "Text",
+            t: "Your text",
+            color:
+              doc.bg === "#ffffff"
+                ? "#242330"
+                : doc.items.find((x) => x.kind === "Text")?.color || "#6844e5",
+            x: 0.15,
+            y: 0.4,
+            w: 0.7,
+            h: 0.13,
+            font: "Arial",
+            bold: true,
+          });
+          editText();
+        }).className = "primary";
+        if (item()?.kind === "Text") {
+          panel.insertAdjacentHTML(
+            "beforeend",
+            '<textarea id=words rows=3 maxlength=500 aria-label="Edit text"></textarea><select id=font aria-label="Font"><option>Arial</option><option>Georgia</option><option>monospace</option><option>Verdana</option><option>Impact</option></select>',
+          );
+          $("words").value = item().t;
+          $("font").value = item().font;
+          $("words").oninput = (e) => {
+            remember();
+            item().t = e.target.value;
+            render();
+            persist();
+          };
+          $("font").onchange = (e) => {
+            remember();
+            item().font = e.target.value;
+            sync();
+          };
+          for (const prop of ["bold", "center"])
+            button(
+              panel,
+              prop === "bold" ? "Toggle bold" : "Toggle center alignment",
+              () => {
+                remember();
+                item()[prop] = !item()[prop];
+                sync();
+              },
+            );
+        } else
+          panel.insertAdjacentHTML(
+            "beforeend",
+            "<p>Select a text layer to change its wording or font.</p>",
+          );
+      } else if (tab === "Shapes") {
+        for (const kind of ["Rectangle", "Circle"])
+          button(panel, "+ " + kind, () =>
+            add({
+              kind,
+              x: 0.3,
+              y: 0.32,
+              w: 0.34,
+              h: (0.34 * sizes[doc.size][0]) / sizes[doc.size][1],
+              color: "#965cff",
+            }),
+          );
+        designs.forEach(([n], i) =>
+          button(panel, "+ " + n + " illustration", () =>
+            add({ ...template(i).items[0], y: 0.25 }),
+          ),
+        );
+      } else if (tab === "Photos") {
+        panel.insertAdjacentHTML(
+          "beforeend",
+          '<input type=file id=upload aria-label="Upload photo" accept="image/png,image/jpeg,image/webp"><p>Photos stay on this device. Drag the bottom corner to adjust the crop.</p>',
+        );
+        $("upload").onchange = async (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const url = URL.createObjectURL(file),
+            im = new Image(),
+            target = id;
+          try {
+            im.src = url;
+            await im.decode();
+            if (id !== target) return;
+            const temp = document.createElement("canvas"),
+              r = Math.min(1, 1600 / Math.max(im.width, im.height));
+            temp.width = im.width * r;
+            temp.height = im.height * r;
+            temp.getContext("2d").drawImage(im, 0, 0, temp.width, temp.height);
+            const src = temp.toDataURL("image/webp", 0.88),
+              [W, H] = sizes[doc.size],
+              w = Math.min(0.7, (0.7 * H * im.width) / (W * im.height)),
+              h = (w * W * im.height) / (H * im.width);
+            add({ kind: "Photo", src, w, h, x: (1 - w) / 2, y: (1 - h) / 2 });
+          } catch {
+            alert("Choose a valid JPG, PNG or WebP.");
+          } finally {
+            URL.revokeObjectURL(url);
+            e.target.value = "";
+          }
+        };
+      } else if (tab === "Layers") {
+        doc.items.forEach((o, i) => {
+          const b = button(panel, o.t || o.kind, () => {
+            selected = i;
+            toolbar();
+            render();
+            openPanel(tab);
+          });
+          b.classList.toggle("on", selected === i);
+          heading.after(b);
+        });
+      } else {
+        button(panel, "+ Blank design", () =>
+          start({ name: "Untitled", size: doc.size, bg: "#ffffff", items: [] }),
+        ).className = "primary";
+        button(panel, "Duplicate project", () =>
+          start({ ...doc, name: doc.name + " copy" }),
+        );
+        Object.keys(projects)
+          .reverse()
+          .forEach((k) =>
+            button(panel, projects[k].name || "Untitled", () =>
+              start(projects[k], k),
+            ).classList.toggle("on", k === id),
+          );
+        panel.insertAdjacentHTML(
+          "beforeend",
+          "<p>Projects are stored in this browser on this device.</p>",
+        );
+      }
+    }
+    for (const t of Object.keys(paths).slice(0, 6)) {
+      const b = button($("tools"), t, () => openPanel(mode === t ? "" : t), t);
+      b.append(t);
+    }
+    function removeItem() {
+      if (!item()) return;
+      remember();
+      doc.items.splice(selected, 1);
+      selected = -1;
+      if (mode === "Text") openPanel(mode);
+      sync();
+    }
+    function toolbar() {
+      bar.replaceChildren();
+      const o = item();
+      function picker(label, obj, key) {
+        const l = document.createElement("label"),
+          p = document.createElement("input");
+        p.type = "color";
+        p.value = obj[key];
+        p.oninput = () => {
+          remember();
+          obj[key] = p.value;
+          persist();
+          render();
+        };
+        l.append(label, p);
+        bar.append(l);
+      }
+      if (!o) {
+        picker("Background", doc, "bg");
+        button(bar, "+ Text", () => {
+          openPanel("Text");
+          panel.querySelector("button").click();
+        });
+        button(bar, "+ Photo", () => openPanel("Photos"));
+        return;
+      }
+      if (o.kind === "Text") button(bar, "Edit text", editText);
+      if (o.color) picker("Color", o, "color");
+      button(
+        bar,
+        "Duplicate",
+        () =>
+          add({
+            ...o,
+            x: Math.min(0.85, o.x + 0.04),
+            y: Math.min(0.85, o.y + 0.04),
+          }),
+        "copy",
+      );
+      button(bar, "Delete", removeItem, "trash");
+      for (const delta of [1, -1]) {
+        const j = selected + delta;
+        button(bar, delta === 1 ? "Forward" : "Backward", () => {
+          remember();
+          doc.items.splice(selected, 1);
+          doc.items.splice(j, 0, o);
+          selected = j;
+          sync();
+        }).disabled = !doc.items[j];
+      }
+      bar.scrollLeft = 0;
+    }
+    function point(e) {
+      const r = art.getBoundingClientRect();
+      return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height];
+    }
+    art.onpointerdown = (e) => {
+      if (drag) return;
+      const [x, y] = point(e),
+        o = item(),
+        r = art.getBoundingClientRect();
+      const resize =
+        o &&
+        Math.hypot((x - o.x - o.w) * r.width, (y - o.y - o.h) * r.height) < 19;
+      if (!resize)
+        selected = doc.items.findLastIndex(
+          (a) => x >= a.x && x <= a.x + a.w && y >= a.y && y <= a.y + a.h,
+        );
+      if (item()) {
+        art.setPointerCapture(e.pointerId);
+        drag = { x, y, o: { ...item() }, resize };
+      }
+      toolbar();
+      if (["Text", "Layers"].includes(mode)) openPanel(mode);
+      render();
+    };
+    const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
+    art.onpointermove = (e) => {
+      if (!drag || !item()) return;
+      const [x, y] = point(e),
+        dx = x - drag.x,
+        dy = y - drag.y,
+        { o, resize } = drag;
+      if (!drag.changed) {
+        if (Math.abs(dx) + Math.abs(dy) < 0.005) return;
+        remember();
+        drag.changed = true;
+      }
+      if (resize) {
+        item().w = clamp(o.w + dx, 0.04, 2);
+        item().h = clamp(o.h + dy, 0.035, 2);
+      } else {
+        item().x = clamp(o.x + dx, 0.025 - o.w, 0.975);
+        item().y = clamp(o.y + dy, 0.025 - o.h, 0.975);
+      }
+      render();
+    };
+    art.onlostpointercapture =
+      art.onpointercancel =
+      art.onpointerup =
+        () => {
+          if (drag?.changed) persist();
+          drag = null;
+        };
+    art.ondblclick = () => {
+      if (item()?.kind === "Text") editText();
+    };
+    stage.onclick = (e) => {
+      if (e.target === stage) {
+        selected = -1;
+        toolbar();
+        render();
+        if (["Text", "Layers"].includes(mode)) openPanel(mode);
+      }
+    };
+    $("name").onchange = (e) => {
+      remember();
+      doc.name = e.target.value.trim() || "Untitled";
+      sync();
+    };
+    $("size").onchange = (e) => {
+      remember();
+      const next = e.target.selectedIndex;
+      const i = doc.items.find((x) => x.kind === "Illustration")?.i;
+      if (
+        i != null &&
+        doc.items.length === 4 &&
+        doc.items[0].kind === "Illustration" &&
+        doc.items.slice(1).every((o) => o.kind === "Text")
+      ) {
+        const before = template(i, doc.size),
+          after = template(i, next);
+        doc.items.forEach((o, n) => {
+          if (["x", "y", "w", "h"].every((k) => o[k] === before.items[n][k]))
+            for (const k of ["x", "y", "w", "h"]) o[k] = after.items[n][k];
+        });
+      }
+      doc.size = next;
+      zoom = 1;
+      sync();
+    };
+    $("fit").onclick = () => {
+      zoom = 1;
+      render();
+    };
+    $("minus").onclick = () => {
+      zoom = Math.max(0.5, zoom - 0.25);
+      render();
+    };
+    $("plus").onclick = () => {
+      zoom = Math.min(3, zoom + 0.25);
+      render();
+    };
+    $("save").onclick = async () => {
+      const out = document.createElement("canvas");
+      [out.width, out.height] = sizes[doc.size];
+      try {
+        await Promise.all(
+          doc.items.filter((o) => o.src).map((o) => images.get(o.src).decode()),
+        );
+      } catch {
+        alert("A photo is unavailable. Re-add it before downloading.");
+        return;
+      }
+      paint(out, doc);
+      const a = document.createElement("a");
+      a.download = doc.name + ".png";
+      a.href = out.toDataURL();
+      a.click();
+    };
+    document.onkeydown = (e) => {
+      if (["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName) || drag)
+        return;
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
+        e.preventDefault();
+        $(e.shiftKey ? "redo" : "undo").click();
+      }
+      if (["Delete", "Backspace"].includes(e.key)) removeItem();
+    };
+    openPanel("Templates");
+    sync();
+  </script>
+</html>
