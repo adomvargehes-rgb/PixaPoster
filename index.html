@@ -330,6 +330,22 @@
         font-size: 16px;
       }
     }
+    @media (max-width: 840px) {
+      nav button {
+        min-width: 44px;
+      }
+      #filter {
+        margin-bottom: 6px;
+        padding: 6px;
+        font-size: 16px;
+      }
+      aside {
+        max-height: 32dvh;
+      }
+      .grid button {
+        width: 74px;
+      }
+    }
   </style>
   <header>
     <strong><i>✳</i>PixaPoster</strong
@@ -365,6 +381,7 @@
       </footer>
     </section>
   </main>
+  <script src="qrcode.js"></script>
   <script>
     const $ = (id) => document.getElementById(id);
     const designs = [
@@ -429,6 +446,324 @@
         "Arial",
       ],
     ];
+    designs.push(
+      [
+        "Vinyl",
+        "SIDE A   /   VINYL CLUB",
+        "After\nHours",
+        "Doors at 8 PM   •   Studio 04",
+        "#16141f",
+        "#f5563e",
+        "#f7e7bb",
+        "Georgia",
+      ],
+      [
+        "Market",
+        "SUNDAY   /   9 AM – 2 PM",
+        "Farmers\nMarket",
+        "Fresh harvest   •   Riverside Park",
+        "#fbefc9",
+        "#fd8b25",
+        "#154c3b",
+        "Georgia",
+      ],
+      [
+        "Summit",
+        "DESIGN CONFERENCE   /   01",
+        "Future\nForms",
+        "Kochi   •   Reserve your seat",
+        "#162eb8",
+        "#80ede1",
+        "#ffffff",
+        "Arial",
+      ],
+      [
+        "Orbit",
+        "EXPLAINED   /   EPISODE 04",
+        "Beyond\nEarth",
+        "A guide to the solar system",
+        "#121730",
+        "#e8aeff",
+        "#fff2db",
+        "Arial",
+      ],
+      [
+        "Coffee",
+        "ROASTED IN SMALL BATCHES",
+        "Coffee\nBreak",
+        "Filter coffee   /   Open daily",
+        "#ffded4",
+        "#99362b",
+        "#452320",
+        "Georgia",
+      ],
+      [
+        "Motion",
+        "COMMUNITY RUN   /   5K",
+        "Run\nTogether",
+        "Meet at the waterfront   •   6 AM",
+        "#dfff70",
+        "#115841",
+        "#131a16",
+        "Arial",
+      ],
+    );
+    function illustration(c, i, color, fg, bg, disk) {
+      if (i === 6) {
+        disk(0, 0, 0.98, fg);
+        for (let r = 0.95; r > 0.37; r -= 0.07) {
+          disk(0, 0, r, bg);
+          disk(0, 0, r - 0.012, fg);
+        }
+        disk(0, 0, 0.38, color);
+        disk(0, 0, 0.055, bg);
+      } else if (i === 7) {
+        for (const x of [-0.53, 0.53]) {
+          disk(x, 0.28, 0.46, color);
+          c.fillStyle = fg;
+          c.beginPath();
+          c.ellipse(x, -0.43, 0.41, 0.18, x > 0 ? -0.65 : 0.65, 0, 7);
+          c.fill();
+          for (let j = 0; j < 8; j++) {
+            const t = (j * Math.PI) / 4;
+            disk(x + Math.cos(t) * 0.28, 0.28 + Math.sin(t) * 0.28, 0.038, bg);
+          }
+        }
+      } else if (i === 8) {
+        for (let j = 0; j < 12; j++) {
+          c.save();
+          c.translate(-0.85 + j * 0.155, 0);
+          c.rotate(0.34);
+          c.fillStyle = j % 2 ? color : fg;
+          c.fillRect(-0.058, -0.86, 0.116, 1.72);
+          c.restore();
+        }
+      } else if (i === 9) {
+        for (let j = 1; j < 45; j++)
+          disk(Math.sin(j * 18), Math.cos(j * 13), j % 3 ? 0.008 : 0.022, fg);
+        disk(0, 0, 0.66, color);
+        c.rotate(-0.45);
+        c.strokeStyle = fg;
+        c.lineWidth = 0.056;
+        c.beginPath();
+        c.ellipse(0, 0, 1.07, 0.24, 0, 0, 7);
+        c.stroke();
+      } else if (i === 10) {
+        disk(0.57, 0.18, 0.32, fg);
+        disk(0.57, 0.18, 0.19, bg);
+        disk(-0.1, 0.1, 0.82, fg);
+        disk(-0.1, 0.1, 0.7, bg);
+        disk(-0.1, 0.1, 0.63, color);
+        for (let j = 0; j < 5; j++) {
+          c.fillStyle = bg;
+          c.beginPath();
+          c.ellipse(-0.1, 0.35 - j * 0.13, 0.35 - j * 0.045, 0.071, 0, 0, 7);
+          c.fill();
+        }
+      } else {
+        for (let j = 0; j < 5; j++) {
+          c.translate(0.31, 0);
+          c.strokeStyle = j === 4 ? fg : color;
+          c.lineWidth = 0.14;
+          c.beginPath();
+          c.moveTo(-1.32, -0.82);
+          c.lineTo(-0.78, 0);
+          c.lineTo(-1.32, 0.82);
+          c.stroke();
+        }
+      }
+    }
+    const codes = new Map();
+    function code(value) {
+      if (codes.has(value)) return codes.get(value);
+      qrcode.stringToBytes = qrcode.stringToBytesFuncs["UTF-8"];
+      const qr = qrcode(0, "M");
+      qr.addData(value);
+      qr.make();
+      const n = qr.getModuleCount(),
+        unit = 8,
+        cv = document.createElement("canvas");
+      cv.width = cv.height = (n + 8) * unit;
+      const c = cv.getContext("2d");
+      c.fillStyle = "white";
+      c.fillRect(0, 0, cv.width, cv.height);
+      c.fillStyle = "black";
+      for (let y = 0; y < n; y++)
+        for (let x = 0; x < n; x++)
+          if (qr.isDark(y, x))
+            c.fillRect((x + 4) * unit, (y + 4) * unit, unit, unit);
+      if (codes.size >= 12) codes.delete(codes.keys().next().value);
+      codes.set(value, cv);
+      return cv;
+    }
+    function qrPanel() {
+      panel.insertAdjacentHTML(
+        "beforeend",
+        '<textarea id="qrValue" maxlength="240" aria-label="QR content" placeholder="Paste a link or enter text"></textarea><p>Include https:// for links. Test the exported design with your phone.</p>',
+      );
+      button(panel, "Add QR code", () => {
+        const value = $("qrValue").value.trim();
+        if (!value) {
+          $("qrValue").focus();
+          return;
+        }
+        code(value);
+        const [W, H] = sizes[doc.size],
+          s = Math.min(W, H) * 0.34;
+        add({
+          kind: "QR",
+          value,
+          x: 0.5 - s / W / 2,
+          y: 0.5 - s / H / 2,
+          w: s / W,
+          h: s / H,
+        });
+      }).className = "primary";
+    }
+    // Flood fill from the corners, keeping disconnected regions of the same color intact.
+    async function cutout() {
+      const o = item(),
+        im = images.get(o.src);
+      await im.decode();
+      if (o !== item()) return;
+      const cv = document.createElement("canvas"),
+        w = (cv.width = im.width),
+        h = (cv.height = im.height),
+        c = cv.getContext("2d");
+      c.drawImage(im, 0, 0);
+      const pixels = c.getImageData(0, 0, w, h),
+        d = pixels.data,
+        seen = new Uint8Array(w * h),
+        q = new Uint32Array(w * h);
+      const tol = Number($("tol").value);
+      let removed = 0;
+      for (const start of [0, w - 1, w * (h - 1), w * h - 1]) {
+        if (seen[start] || !d[start * 4 + 3]) continue;
+        const k = start * 4,
+          r = d[k],
+          g = d[k + 1],
+          b = d[k + 2];
+        let head = 0,
+          tail = 0;
+        function visit(i) {
+          const j = i * 4;
+          if (
+            seen[i] ||
+            !d[j + 3] ||
+            Math.max(
+              Math.abs(d[j] - r),
+              Math.abs(d[j + 1] - g),
+              Math.abs(d[j + 2] - b),
+            ) > tol
+          )
+            return;
+          seen[i] = 1;
+          q[tail++] = i;
+          d[j + 3] = 0;
+          removed++;
+        }
+        visit(start);
+        while (head < tail) {
+          const i = q[head++];
+          if (i % w) visit(i - 1);
+          if (i % w < w - 1) visit(i + 1);
+          if (i >= w) visit(i - w);
+          if (i < w * (h - 1)) visit(i + w);
+        }
+      }
+      if (!removed || removed === w * h) {
+        alert("Try a lower tolerance or a photo with a plain background.");
+        return;
+      }
+      c.putImageData(pixels, 0, 0);
+      remember();
+      o.src = cv.toDataURL("image/webp", 0.95);
+      sync();
+    }
+    function backup() {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(
+        new Blob([JSON.stringify({ version: 1, design: doc })], {
+          type: "application/json",
+        }),
+      );
+      a.download = doc.name + ".pixa.json";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    }
+    async function restore(e) {
+      const f = e.target.files[0];
+      if (!f) return;
+      try {
+        if (f.size > 20000000) throw Error();
+        const { version, design: d } = JSON.parse(await f.text());
+        const color = (v) => typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v);
+        if (
+          version !== 1 ||
+          !Number.isInteger(d.size) ||
+          !sizes[d.size] ||
+          typeof d.name !== "string" ||
+          !color(d.bg) ||
+          !Array.isArray(d.items) ||
+          d.items.length > 500
+        )
+          throw Error();
+        for (const o of d.items) {
+          if (
+            ![o.x, o.y, o.w, o.h].every(
+              (x) => Number.isFinite(x) && Math.abs(x) <= 4,
+            ) ||
+            o.w <= 0 ||
+            o.h <= 0 ||
+            ![
+              "Photo",
+              "Illustration",
+              "QR",
+              "Circle",
+              "Rectangle",
+              "Text",
+            ].includes(o.kind)
+          )
+            throw Error();
+          if (o.kind === "Photo") {
+            if (
+              typeof o.src !== "string" ||
+              !/^data:image\/(png|jpeg|webp);base64,/.test(o.src)
+            )
+              throw Error();
+            const im = new Image();
+            im.src = o.src;
+            await im.decode();
+            if (im.width > 1600 || im.height > 1600) throw Error();
+          } else if (o.src !== undefined) throw Error();
+          if (o.kind === "QR") {
+            if (typeof o.value !== "string" || !o.value || o.value.length > 240)
+              throw Error();
+            code(o.value);
+          } else if (o.kind !== "Photo" && !color(o.color)) throw Error();
+          if (
+            o.kind === "Text" &&
+            (typeof o.t !== "string" ||
+              o.t.length > 500 ||
+              !["Arial", "Georgia", "Verdana", "Impact", "monospace"].includes(
+                o.font,
+              ))
+          )
+            throw Error();
+          if (
+            o.kind === "Illustration" &&
+            (!Number.isInteger(o.i) || !designs[o.i] || !color(o.fg))
+          )
+            throw Error();
+        }
+        start(d);
+      } catch {
+        alert(
+          "Cannot open this file. Choose a valid PixaPoster backup under 20 MB.",
+        );
+      }
+    }
+
     function graphic(c, i, a, b, ink, type, paper) {
       const x = 0,
         y = 0,
@@ -456,7 +791,8 @@
           c.fill();
         }
         c.fillStyle = ink;
-        if (i === 0) {
+        if (i >= 6) illustration(c, i, ink, type, paper, disk);
+        else if (i === 0) {
           for (let n = 0; n < 18; n++) {
             c.rotate(Math.PI / 9);
             c.beginPath();
@@ -559,7 +895,7 @@
       function text(t, x, y, w, h, f = "Arial") {
         return { kind: "Text", t, x, y, w, h, font: f, color: fg, bold: true };
       }
-      return {
+      const result = {
         name: name + " poster",
         bg,
         size,
@@ -585,6 +921,26 @@
           text(detail, 0.07, 0.9, wide ? 0.44 : 0.86, 0.043),
         ],
       };
+      if (!wide && i >= 6) {
+        const [art, tag, title, details] = result.items;
+        if (i % 2 === 0) {
+          art.y = 0.14;
+          art.h = 0.42;
+          title.y = 0.59;
+          title.h = 0.27;
+        }
+        if (i % 3 === 0 || i === 10) {
+          for (const t of [tag, title, details]) t.center = true;
+        }
+        if (i === 9) {
+          art.y = 0.12;
+          art.h = 0.51;
+          title.y = 0.66;
+          title.h = 0.19;
+          title.t = "Beyond Earth";
+        }
+      }
+      return result;
     }
     let doc = template(0),
       selected = -1,
@@ -629,7 +985,11 @@
           );
         } else if (o.kind === "Illustration")
           graphic(c, o.i, w, h, o.color, o.fg, d.bg);
-        else if (o.kind === "Photo") {
+        else if (o.kind === "QR") {
+          const a = Math.min(w, h);
+          c.imageSmoothingEnabled = false;
+          c.drawImage(code(o.value), (w - a) / 2, (h - a) / 2, a, a);
+        } else if (o.kind === "Photo") {
           let im = images.get(o.src);
           if (!im) {
             im = new Image();
@@ -783,7 +1143,22 @@
       heading.textContent = tab;
       panel.append(heading);
       if (tab === "Templates") {
+        panel.insertAdjacentHTML(
+          "beforeend",
+          '<input id="filter" type="search" placeholder="Search templates" aria-label="Search templates">',
+        );
         const grid = document.createElement("div");
+        $("filter").oninput = (e) => {
+          const term = e.target.value.trim().toLowerCase();
+          [...grid.children].forEach(
+            (b, i) =>
+              (b.hidden = !designs[i]
+                .slice(0, 4)
+                .join(" ")
+                .toLowerCase()
+                .includes(term)),
+          );
+        };
         grid.className = "grid";
         panel.append(grid);
         designs.forEach(([label], i) => {
@@ -799,6 +1174,8 @@
           paint(thumb, template(i));
           b.prepend(thumb);
         });
+      } else if (tab === "QR") {
+        qrPanel();
       } else if (tab === "Text") {
         button(panel, "+ Add text", () => {
           add({
@@ -917,6 +1294,12 @@
         button(panel, "Duplicate project", () =>
           start({ ...doc, name: doc.name + " copy" }),
         );
+        button(panel, "Download backup", backup);
+        panel.insertAdjacentHTML(
+          "beforeend",
+          '<label for="restore">Open backup</label><input type="file" id="restore" accept=".json">',
+        );
+        $("restore").onchange = restore;
         Object.keys(projects)
           .reverse()
           .forEach((k) =>
@@ -926,11 +1309,21 @@
           );
         panel.insertAdjacentHTML(
           "beforeend",
-          "<p>Projects are stored in this browser on this device.</p>",
+          "<p>Projects stay in this browser. Save a backup before clearing site data.</p><a href='https://github.com/adomvargehes-rgb/PixaPoster/issues/new' target='_blank' rel='noopener'>Report a bug or suggest a feature ↗</a>",
         );
       }
     }
-    for (const t of Object.keys(paths).slice(0, 6)) {
+    paths.QR =
+      "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h3v3h4v4 M14 20v1 M21 14h-1";
+    for (const t of [
+      "Templates",
+      "Text",
+      "Shapes",
+      "Photos",
+      "QR",
+      "Layers",
+      "Projects",
+    ]) {
       const b = button($("tools"), t, () => openPanel(mode === t ? "" : t), t);
       b.append(t);
     }
@@ -969,6 +1362,14 @@
         return;
       }
       if (o.kind === "Text") button(bar, "Edit text", editText);
+      if (o.kind === "Photo") {
+        button(bar, "Remove background", cutout).title =
+          "Remove plain corner backgrounds";
+        bar.insertAdjacentHTML(
+          "beforeend",
+          '<label>Tolerance <input type="range" id="tol" min="0" max="110" value="34" style="width:90px"></label>',
+        );
+      }
       if (o.color) picker("Color", o, "color");
       button(
         bar,
@@ -1033,6 +1434,16 @@
       if (resize) {
         item().w = clamp(o.w + dx, 0.04, 2);
         item().h = clamp(o.h + dy, 0.035, 2);
+        if (o.kind === "QR") {
+          const [w, h] = sizes[doc.size],
+            side = clamp(
+              Math.max((o.w + dx) * w, (o.h + dy) * h),
+              150,
+              Math.min(w, h),
+            );
+          item().w = side / w;
+          item().h = side / h;
+        }
       } else {
         item().x = clamp(o.x + dx, 0.025 - o.w, 0.975);
         item().y = clamp(o.y + dy, 0.025 - o.h, 0.975);
